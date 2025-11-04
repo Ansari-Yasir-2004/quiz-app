@@ -7,7 +7,7 @@ import Quiz from "./pages/Quiz";
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/quiz-app">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/join-quiz" element={<JoinQuiz />} />
