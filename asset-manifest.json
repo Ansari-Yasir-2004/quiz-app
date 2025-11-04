@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/Ansari-Yasir-2004/quiz-app.git/static/css/main.51eda346.css",
+    "main.js": "/Ansari-Yasir-2004/quiz-app.git/static/js/main.07355b00.js",
+    "static/js/453.a295c15f.chunk.js": "/Ansari-Yasir-2004/quiz-app.git/static/js/453.a295c15f.chunk.js",
+    "index.html": "/Ansari-Yasir-2004/quiz-app.git/index.html",
+    "static/media/trophy-icon.svg": "/Ansari-Yasir-2004/quiz-app.git/static/media/trophy-icon.99dd32d1356548c45b07011e210b979b.svg",
+    "static/media/join-quiz-icon.svg": "/Ansari-Yasir-2004/quiz-app.git/static/media/join-quiz-icon.9bbffec7e30f3d9ba4ce38ee44dff680.svg",
+    "main.51eda346.css.map": "/Ansari-Yasir-2004/quiz-app.git/static/css/main.51eda346.css.map",
+    "main.07355b00.js.map": "/Ansari-Yasir-2004/quiz-app.git/static/js/main.07355b00.js.map",
+    "453.a295c15f.chunk.js.map": "/Ansari-Yasir-2004/quiz-app.git/static/js/453.a295c15f.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.51eda346.css",
+    "static/js/main.07355b00.js"
+  ]
+}
