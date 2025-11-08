@@ -1,125 +1,176 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
-import JoinQuizIcon from "../assests/images/svg/join-quiz-icon.svg";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import axiosInstance from "../axios";
-import { useDispatch } from "react-redux";
-import { addQuizId, addUsername } from "../redux manager/action";
+import { addQuizUserId, addUsername, addQuizId } from "../redux manager/action";
+import JoinQuizIcon from "../assests/images/svg/join-quiz-icon.svg";
+import { Toast } from "primereact/toast";
 
 const JoinQuiz = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const activeQuiz = location.state || {};
+  const dispatch = useDispatch();
+  const toast = useRef(null);
 
+  const { quiz_id, quiz_name } = useParams();
+
+  // 🔹 Redux state
+  const { username: storedUsername, quizUserId, quizId } = useSelector((state) => state);
+
+  // 🔹 Local state
   const [username, setUsername] = useState("");
 
-  const dispatch = useDispatch();
-  // const usernameData = useSelector((state) => state.username);
-  // const quizIdData = useSelector((state) => state.quizId);
+  // ✅ Keep local username in sync with Redux
+  useEffect(() => {
+    if (storedUsername) {
+      setUsername(storedUsername);
+    }
+  }, [storedUsername]);
 
-  // console.log("Quiz Id ==>", activeQuiz.quiz.id);
-  // console.log("Quiz Name ==>", activeQuiz.quiz.quiz_name);
+  // ✅ Helper condition - user already joined this same quiz
+  const isAlreadyJoined =
+    storedUsername && quizUserId && quizId?.toString() === quiz_id?.toString();
 
-  const addQuizUser = () => {
-    // console.log("=============>",   activeQuiz.quiz.id,username,activeQuiz.quiz.quiz_name,);
-
-    axiosInstance
-      .post("addQuizUser", {
-        quiz_id: activeQuiz.quiz.id,
-        user_name: username,
-        quiz_name: activeQuiz.quiz.quiz_name,
-      })
-      .then(function (res) {
-        const quizId = res.data.data.id;
-        console.log("Add Quiz User Id ==>", quizId);
-      })
-      .catch(function (error) {
-        console.log("Axios Error ==>", error);
+  // 🔹 Function to register quiz user
+  const addQuizUser = async () => {
+    if (!username.trim()) {
+      toast.current.show({
+        severity: "warn",
+        summary: "Warning",
+        detail: "Please enter your username",
+        life: 700,
       });
-  };
+      return;
+    }
 
-  const HandleSubmit = () => {
-    if (username === "") {
-      alert("Please enter username");
-    } else {
-      addQuizUser();
-      navigate("/quiz");
-      dispatch(addUsername(username));
-      dispatch(addQuizId(activeQuiz.quiz.id));
+    try {
+      const response = await axiosInstance.post("addQuizUser", {
+        quiz_id,
+        name: username,
+        quiz_name,
+      });
+
+      if (response.data.status === 1) {
+        toast.current.show({
+          severity: "success",
+          summary: "Success",
+          detail: "Joined quiz successfully!",
+          life: 700,
+        });
+
+        dispatch(addUsername(username));
+        dispatch(addQuizUserId(response.data.data.id));
+        dispatch(addQuizId(quiz_id));
+        setUsername("");
+
+        setTimeout(() => {
+          navigate(`/quiz/${quiz_id}`);
+        }, 500);
+      } else {
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "Failed to join quiz",
+          life: 700,
+        });
+      }
+    } catch (error) {
+      console.error("❌ Axios Error:", error);
+      toast.current.show({
+        severity: "error",
+        summary: "Server Error",
+        detail: "Please try again later",
+        life: 700,
+      });
     }
   };
 
-  useEffect(() => {
-    console.log("Received Data ==>", activeQuiz.quiz);
-  }, []);
+  // 🔹 Continue if already joined
+  const handleContinue = () => {
+    navigate(`/quiz/${quiz_id}`);
+  };
 
   return (
     <div className="d-flex align-items-center min-h-screen">
+      <Toast ref={toast} />
       <Container>
+        {/* ---------- Back Button ---------- */}
         <Button
           variant="outline-warning"
-          className="mb-4 text-black border-0"
-          onClick={() => navigate("/")}
+          className="mb-4 text-black border-0 d-flex align-items-center gap-2"
+          onClick={() => navigate(`/quiz-app/${quiz_id}`)}
         >
-          <span className="me-1">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 28 28"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-arrow-left w-4 h-4 mr-2"
-            >
-              <path d="m12 19-7-7 7-7m7 7H5" />
-            </svg>
-          </span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 28 28"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m12 19-7-7 7-7m7 7H5" />
+          </svg>
           Back
         </Button>
-        <Row>
-          <Col>
-            <Card>
-              <Card.Body className="d-flex flex-column p-4">
+
+        {/* ---------- Join Quiz Card ---------- */}
+        <Row className="justify-content-center">
+          <Col md={6}>
+            <Card className="shadow-sm rounded-4">
+              <Card.Body className="d-flex flex-column align-items-center p-4">
                 <Card.Img
                   src={JoinQuizIcon}
-                  className="join-now-card-img p-3 w-25 rounded-4 mx-auto mb-3"
+                  alt="Join Quiz"
+                  className="p-3 w-25 rounded-4 mb-3"
                 />
-                <Card.Title
-                  as={"h2"}
-                  className="join-quiz-title fw-bold mx-auto"
-                >
-                  Join Quiz Room
+
+                <Card.Title as="h2" className="fw-bold text-center">
+                  {isAlreadyJoined ? "Welcome Back!" : "Join Quiz Room"}
                 </Card.Title>
-                <Card.Text
-                  as={"p"}
-                  className="text-old-lavender text-center mb-4"
-                >
-                  Enter the room code to start playing
+
+                <Card.Text className="text-old-lavender text-center mb-4">
+                  {isAlreadyJoined
+                    ? `You are logged in as "${storedUsername}"`
+                    : "Enter your username to join the quiz"}
                 </Card.Text>
-                <Form className="w-100">
-                  <Form.Group
-                    className="mb-3"
-                    controlId="exampleForm.ControlInput1"
+
+                {/* ---------- Conditional Rendering ---------- */}
+                {isAlreadyJoined ? (
+                  <Button
+                    variant="success"
+                    className="join-quiz-btn mt-2"
+                    onClick={handleContinue}
                   >
-                    <Form.Label className="fw-bold">Your Username</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="Choose a display name"
-                      className="username-input"
-                      onChange={(e) => setUsername(e.target.value)}
-                      value={username}
-                    />
-                  </Form.Group>
-                </Form>
-                <Button
-                  onClick={() => HandleSubmit()}
-                  className="join-quiz-btn"
-                >
-                  Join Quiz
-                </Button>
+                    Continue Quiz
+                  </Button>
+                ) : (
+                  <>
+                    <Form className="w-100">
+                      <Form.Group controlId="usernameInput" className="mb-3">
+                        <Form.Label className="fw-bold">
+                          Your Username
+                        </Form.Label>
+                        <Form.Control
+                          type="text"
+                          placeholder="Choose a display name"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                        />
+                      </Form.Group>
+                    </Form>
+
+                    <Button
+                      variant="primary"
+                      className="join-quiz-btn mt-2"
+                      onClick={addQuizUser}
+                    >
+                      Join Quiz
+                    </Button>
+                  </>
+                )}
               </Card.Body>
             </Card>
           </Col>
